@@ -1,0 +1,94 @@
+<Window x:Class="VideoEnhancer.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Video Enhancer Local" Width="760" Height="650" MinWidth="570" MinHeight="470" Background="#0A1520" Foreground="{StaticResource TextPrimary}" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" Closing="Window_Closing" AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
+  <Grid Margin="22,18">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,16">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock FontSize="25" FontWeight="Bold">Video Enhancer Local</TextBlock><TextBlock x:Name="HeaderSubtitle" FontSize="13" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0">Yapay zekâ ile video iyileştirme</TextBlock></StackPanel>
+      <Button x:Name="SettingsButton" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Click="ToggleSettings">Ayarlar</Button>
+    </Grid>
+    <ScrollViewer x:Name="MainView" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+      <StackPanel>
+        <StackPanel x:Name="InputPanel">
+          <Border Style="{StaticResource Section}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource SectionTitle}">Video</TextBlock>
+              <Grid Margin="0,10,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="InputPath" AutomationProperties.Name="Kaynak video" ToolTip="Kaynak video dosyası"/><Button Grid.Column="1" Margin="8,0,0,0" Click="PickInput" MinWidth="102">Video seç</Button></Grid>
+              <TextBlock x:Name="MediaInfo" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,6,0,0">Bir video seçin veya buraya sürükleyin.</TextBlock>
+              <TextBlock Style="{StaticResource Label}">Çıktı dosyası</TextBlock>
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="OutputPath" AutomationProperties.Name="Çıktı MP4"/><Button Grid.Column="1" Margin="8,0,0,0" Click="PickOutput" MinWidth="102">Değiştir</Button></Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Section}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource SectionTitle}">İyileştirme</TextBlock>
+              <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <RadioButton x:Name="SizeDouble" Grid.Column="0" GroupName="Size" IsChecked="True" ToolTip="En fazla 4K olmak üzere girişin iki katı">2×</RadioButton>
+                <RadioButton x:Name="SizeHd" Grid.Column="2" GroupName="Size" ToolTip="En fazla 1920×1080; en-boy oranı korunur">1080p</RadioButton>
+                <RadioButton x:Name="Size4K" Grid.Column="4" GroupName="Size" ToolTip="En fazla 3840×2160; en-boy oranı korunur">4K</RadioButton>
+              </Grid>
+              <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,8,0,0">En-boy oranı korunur. Çıktı, seçilen üst sınıra ulaşmayabilir.</TextBlock>
+              <CheckBox x:Name="Preview" Margin="0,12,0,0">Yalnızca ilk 10 saniyeyi dene</CheckBox>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <Border Style="{StaticResource Section}" Margin="0">
+          <StackPanel>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Style="{StaticResource SectionTitle}" VerticalAlignment="Center">İşlem</TextBlock><TextBlock x:Name="PercentText" Grid.Column="1" FontSize="23" FontWeight="Bold" Foreground="{StaticResource Accent}">0%</TextBlock></Grid>
+            <ProgressBar x:Name="Progress" Height="7" Minimum="0" Maximum="100" Background="#263A49" Foreground="{StaticResource Accent}" BorderThickness="0" Margin="0,10,0,0"/>
+            <TextBlock x:Name="Status" Margin="0,10,0,0">Başlatmaya hazır.</TextBlock>
+            <WrapPanel Margin="0,4,0,0"><TextBlock x:Name="FrameCount" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,14,0"/><TextBlock x:Name="Elapsed" FontSize="12" Foreground="{StaticResource TextSecondary}"/></WrapPanel>
+            <TextBox x:Name="Details" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxHeight="110" Margin="0,8,0,0" Visibility="Collapsed"/>
+            <Button x:Name="OpenResult" IsEnabled="False" Margin="0,10,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="OpenOutput">Çıktı klasörünü aç</Button>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer x:Name="SettingsView" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+      <StackPanel x:Name="ToolsPanel">
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource SectionTitle}">Yerel araçlar</TextBlock>
+            <TextBlock Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" FontSize="13">ZIP dosyalarını çıkarın, ardından ilgili EXE dosyalarını seçin.</TextBlock>
+            <TextBlock Style="{StaticResource Label}">FFmpeg</TextBlock>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="FfmpegPath" AutomationProperties.Name="FFmpeg dosyası"/><Button Grid.Column="1" Margin="8,0,0,0" Click="PickFfmpeg">Seç</Button><Button Grid.Column="2" Margin="8,0,0,0" Click="DownloadFfmpeg">İndir</Button></Grid>
+            <TextBlock Style="{StaticResource Label}">Real-ESRGAN</TextBlock>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="AiPath" AutomationProperties.Name="Real-ESRGAN dosyası"/><Button Grid.Column="1" Margin="8,0,0,0" Click="PickAi">Seç</Button><Button Grid.Column="2" Margin="8,0,0,0" Click="DownloadAi">İndir</Button></Grid>
+            <TextBlock x:Name="ToolStatus" Foreground="{StaticResource TextSecondary}" Margin="0,10,0,0" FontSize="13"/>
+            <Button HorizontalAlignment="Left" Margin="0,10,0,0" Click="CheckTools">Araçları kontrol et</Button>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource SectionTitle}">İşleme yöntemi</TextBlock>
+            <UniformGrid Columns="2" Margin="0,10,0,0"><RadioButton x:Name="ModeAi" IsChecked="True" GroupName="Mode" Margin="0,0,4,0" Checked="ModeChanged">Yapay zekâ (GPU)</RadioButton><RadioButton x:Name="ModeStandard" GroupName="Mode" Margin="4,0,0,0" Checked="ModeChanged">Standart (CPU)</RadioButton></UniformGrid>
+            <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,8,0,0">Standart mod Real-ESRGAN gerektirmez.</TextBlock>
+          </StackPanel>
+        </Border>
+        <Button x:Name="AdvancedButton" Click="ToggleAdvanced" HorizontalContentAlignment="Left" Margin="0,0,0,12">Gelişmiş seçenekleri göster</Button>
+        <Border x:Name="AdvancedPanel" Style="{StaticResource Section}" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock Style="{StaticResource SectionTitle}">Gelişmiş</TextBlock>
+            <TextBlock Style="{StaticResource Label}">MP4 kalitesi</TextBlock>
+            <WrapPanel><RadioButton x:Name="QualityHigh" GroupName="Quality" Margin="0,0,6,6">Yüksek</RadioButton><RadioButton x:Name="QualityBalanced" GroupName="Quality" IsChecked="True" Margin="0,0,6,6">Dengeli</RadioButton><RadioButton x:Name="QualitySmall" GroupName="Quality" Margin="0,0,6,6">Küçük dosya</RadioButton></WrapPanel>
+            <StackPanel x:Name="AiOptions">
+              <TextBlock Style="{StaticResource Label}">AI modeli</TextBlock>
+              <WrapPanel><RadioButton x:Name="ModelReal" GroupName="Model" IsChecked="True" Margin="0,0,6,6" Checked="ModeChanged">Gerçek video</RadioButton><RadioButton x:Name="ModelAnime" GroupName="Model" Margin="0,0,6,6" Checked="ModeChanged">Animasyon</RadioButton></WrapPanel>
+              <TextBlock Style="{StaticResource Label}">GPU tile boyutu (VRAM sorunu yaşarsanız küçültün)</TextBlock>
+              <WrapPanel><RadioButton x:Name="TileAuto" GroupName="Tile" IsChecked="True" Margin="0,0,6,6">Otomatik</RadioButton><RadioButton x:Name="Tile256" GroupName="Tile" Margin="0,0,6,6">256</RadioButton><RadioButton x:Name="Tile128" GroupName="Tile" Margin="0,0,6,6">128</RadioButton><RadioButton x:Name="Tile64" GroupName="Tile" Margin="0,0,6,6">64</RadioButton><RadioButton x:Name="Tile32" GroupName="Tile" Margin="0,0,6,6">32</RadioButton></WrapPanel>
+              <TextBlock Style="{StaticResource Label}">Model klasörü (varsayılan: Real-ESRGAN yanındaki models)</TextBlock>
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="ModelsPath" AutomationProperties.Name="Model klasörü"/><Button Grid.Column="1" Margin="8,0,0,0" Click="PickModels">Seç</Button></Grid>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Label}">Geçici çalışma klasörü</TextBlock>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="WorkPath" AutomationProperties.Name="Geçici çalışma klasörü"/><Button Grid.Column="1" Margin="8,0,0,0" Click="PickWork">Seç</Button></Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid x:Name="MainActions" Grid.Row="2" Margin="0,14,4,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="MainToolStatus" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+      <Button x:Name="CancelButton" Grid.Column="1" IsEnabled="False" Click="Cancel" Margin="0,0,8,0">İptal</Button>
+      <Button x:Name="RunButton" Grid.Column="2" Style="{StaticResource PrimaryButton}" Click="Run" Padding="18,10">Videoyu iyileştir</Button>
+    </Grid>
+    <Grid x:Name="SettingsActions" Grid.Row="2" Visibility="Collapsed" Margin="0,14,4,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="12">Ayarlar bu bilgisayarda saklanır.</TextBlock><Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Click="ToggleSettings">Kaydet ve geri dön</Button></Grid>
+  </Grid>
+</Window>
